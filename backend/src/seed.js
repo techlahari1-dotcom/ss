@@ -88,3 +88,12 @@ export async function seedHistory(repo, info, { now = Date.now } = {}) {
   ];
   for (const [title, body, audience] of notices) await repo.insert('notices', { id: randomUUID(), title, body, audience, createdAt: now(), by: 'principal', byName: 'Dr. R. Sharma', seq: await repo.next('notice') });
 }
+
+// Seeds demo data only when the database has no users yet. Safe to call on every start.
+export async function seedIfEmpty(repo, opts = {}) {
+  if (!opts.password) return { seeded: false, reason: 'no password set' };
+  if (await repo.count('users', {})) return { seeded: false, reason: 'database already has users' };
+  const info = await seedDemo(repo, opts);
+  await seedHistory(repo, info);
+  return { seeded: true, students: info.students.length };
+}

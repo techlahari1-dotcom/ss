@@ -46,3 +46,21 @@ test('seedHistory adds attendance, one exam, notices and homework without breaki
   const sundays = (await repo.find('attendance', {})).filter((r) => new Date(r.date + 'T00:00:00Z').getUTCDay() === 0);
   assert.equal(sundays.length, 0);
 });
+
+import { seedIfEmpty } from '../src/seed.js';
+test('seedIfEmpty seeds an empty database once and never touches existing data', async () => {
+  const repo = new MemoryRepo();
+  const first = await seedIfEmpty(repo, { password: 'Test@1234', kdfCost: 1024, classes: ['7-A'], studentsPerClass: 2 });
+  assert.equal(first.seeded, true);
+  const users = (await repo.find('users', {})).length;
+  assert.ok(users > 0);
+  const second = await seedIfEmpty(repo, { password: 'Other@1234', kdfCost: 1024 });
+  assert.equal(second.seeded, false);
+  assert.equal((await repo.find('users', {})).length, users);
+});
+test('seedIfEmpty does nothing without a password', async () => {
+  const repo = new MemoryRepo();
+  const r = await seedIfEmpty(repo, { password: '' });
+  assert.equal(r.seeded, false);
+  assert.equal(await repo.count('users', {}), 0);
+});
