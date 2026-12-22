@@ -1,0 +1,14 @@
+{
+  "name": "sunrise-school-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/main.js",
+    "seed": "node src/seed-cli.js",
+    "test": "node --test --test-reporter=spec test/*.test.js",
+    "test:loop": "node scripts/loop-test.js"
+  },
+  "dependencies": { "mongodb": "^6.8.0" }
+}
